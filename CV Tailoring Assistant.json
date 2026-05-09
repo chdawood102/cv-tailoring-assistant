@@ -1,0 +1,112 @@
+{
+  "name": "CV Tailoring Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cv-assistant",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "68af9871-3172-4214-94d8-302c18df32bd",
+      "name": "Webhook",
+      "webhookId": "2ebef42d-705e-4e77-9019-fb855f8427eb"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer Your-groq-api-key-here"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a professional cover letter writer. Write tailored, compelling cover letters. Keep it under 300 words.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Write a cover letter for {{ $json.body.name }} applying for {{ $json.body.jobTitle }}. Job Description: {{ $json.body.jobDescription }}. Candidate skills: n8n automation, API integration, GitHub, workflow design.\"\n    }\n  ],\n  \"max_tokens\": 500,\n  \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "64dba0b3-9ae9-4b1f-827b-1323bc06cfc9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "=Your Cover Letter for {{ $('Webhook').item.json.body.jobTitle }}",
+        "message": "=Hi {{ $('Webhook').item.json.body.name }}!  Here is your AI-generated cover letter:  {{ $json.choices[0].message.content }}  Good luck with your application!   - CV Assistant Bot Created by Dawood ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "3fb32495-6aa5-454b-9104-0f12975f8a67",
+      "name": "Send a message",
+      "webhookId": "8f4e55b6-5201-43ac-96d3-7ccd17344bf4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DsGh9bl6dfpA0Fph",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aff1f562-cbf8-43a7-8b45-bbaa266f4a7d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bbea7c12379541417958e5e41e869385d7d8d118457228c61bdd96641f687f3f"
+  },
+  "id": "j0hNlSUblfLHYilp",
+  "tags": []
+}
